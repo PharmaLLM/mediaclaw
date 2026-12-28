@@ -1,0 +1,42 @@
+rules:
+  - name: 负面舆情联动分析
+    trigger: patient_negative
+    condition: "data.get('severity') in ['high', 'urgent']"
+    action: operations_agent.analyze_trend
+    description: 高严重度负面舆情触发竞品趋势分析
+    enabled: true
+
+  - name: 合规违规联动检查
+    trigger: compliance_violation
+    condition: "data.get('risk_level') in ['high', 'critical']"
+    action: compliance.deep_review
+    description: 高风险合规违规触发深度审核
+    enabled: true
+
+  - name: 内容下降告警
+    trigger: content_performance_drop
+    condition: "data.get('engagement_rate', 0) < 0.01"
+    action: dashboard.alert
+    description: 互动率低于1%触发Dashboard告警
+    enabled: true
+
+  - name: 低库存预警
+    trigger: stock_low
+    condition: "data.get('days_remaining', 999) < 7"
+    action: pharmacy.create_reorder
+    description: 库存不足7天自动创建补货单
+    enabled: true
+
+  - name: KOL风险预警
+    trigger: kol_risk_alert
+    condition: "data.get('risk_score', 0) > 70"
+    action: content_agent.check_blacklist
+    description: KOL风险评分>70触发黑名单检查
+    enabled: true
+
+  - name: 患者旅程停滞
+    trigger: patient_journey_stall
+    condition: "data.get('stalled_days', 0) > 7"
+    action: patient_agent.generate_followup_sop
+    description: 患者旅程停滞>7天自动生成随访SOP
+    enabled: true
